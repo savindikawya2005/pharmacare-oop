@@ -1,0 +1,6 @@
+bin/
+*.class
+config/db.properties
+exports/
+.DS_Store
+Thumbs.db
