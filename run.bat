@@ -2,7 +2,7 @@
 if not exist build mkdir build
 
 echo Compiling Java files...
-javac -d build -cp "lib\*" src\pharmacy\Main.java src\pharmacy\db\*.java src\pharmacy\error\*.java src\pharmacy\model\*.java src\pharmacy\auth\*.java src\pharmacy\ui\*.java
+javac -d build -cp "lib\*" src\pharmacy\Main.java src\pharmacy\db\*.java src\pharmacy\error\*.java src\pharmacy\model\*.java src\pharmacy\auth\*.java src\pharmacy\inventory\*.java src\pharmacy\ui\*.java
 if errorlevel 1 (
     echo Compilation failed.
     pause

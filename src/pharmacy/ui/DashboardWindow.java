@@ -75,8 +75,7 @@ public class DashboardWindow extends JFrame {
         moduleGrid.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 0));
 
         moduleGrid.add(createModuleButton("User Management", RoleAccess.MANAGE_USERS, this::openUserWindow));
-        moduleGrid.add(createModuleButton("Medicine Inventory", RoleAccess.MEDICINES,
-                () -> showTeammateModule("Medicine Inventory")));
+        moduleGrid.add(createModuleButton("Medicine Inventory", RoleAccess.MEDICINES, this::openMedicineWindow));
         moduleGrid.add(createModuleButton("Prescriptions", RoleAccess.PRESCRIPTIONS,
                 () -> showTeammateModule("Prescriptions")));
         moduleGrid.add(createModuleButton("Billing & Sales", RoleAccess.BILLING,
@@ -127,6 +126,11 @@ public class DashboardWindow extends JFrame {
 
     private void openUserWindow() {
         UserWindow window = new UserWindow(this);
+        window.setVisible(true);
+    }
+
+    private void openMedicineWindow() {
+        MedicineWindow window = new MedicineWindow(this);
         window.setVisible(true);
     }
 
