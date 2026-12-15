@@ -47,3 +47,38 @@ Session.requireAccess(RoleAccess.MEDICINES); // blocks users who don't have acce
 - **Exception Handling:** `try-catch-finally` blocks are used in `UserManager`, `ActivityLog`, and `Database`.
 - **Custom Exceptions:** `InvalidInputException`, `DuplicateUserException`, and `AccessDeniedException`.
 - **File I/O, Strings, and Date/Time:** `ActivityLog` saves logs to `logs/activity_log.txt` with timestamps formatted via `LocalDateTime` and `DateTimeFormatter`. `InputCheck` handles string validation and SHA-256 password hashing.
+
+---
+
+# Medicine & Inventory Management (Member 2)
+
+This module handles medicine records, batch-level stock & expiry tracking, non-expired saleable stock calculation, controlled stock adjustments with an audit log, and low-stock / expiry alerts.
+
+## Additional Database Setup
+
+1. After importing `database/pharmacy_users.sql`, import `database/pharmacy_inventory.sql` in phpMyAdmin (or MySQL Workbench).
+2. This creates `medicines`, `medicine_batches`, and `stock_adjustments` inside `pharmacy_user` along with sample medicines and batches.
+
+## Member 2 Role Access
+
+- **ADMIN & PHARMACIST:** Full access to add/edit/deactivate/delete medicines, add/update batches, apply controlled stock adjustments, and view/export alerts.
+- **CASHIER:** View/search medicines, inspect batch quantities/expiry dates, and view alerts (editing and adjustments are blocked).
+
+## Integration Hooks for Teammates
+
+- **Member 3 (Sales & Billing):** Use `InventoryManager` (via `StockOperations`) inside your checkout transaction:
+  - `getSaleableStock(medicineId)` / `getSaleableBatches(medicineId)` to check non-expired stock.
+  - `deductBatchStock(conn, batchId, quantity)` or `deductStockFefo(conn, medicineId, quantity)` to atomically deduct stock and reject expired batches.
+- **Member 5 (Supplier & Purchase):** Use `receiveBatchStock(conn, medicineId, batchNo, expiryDate, quantity)` when confirming goods receipt.
+
+## Java Concepts Used (Member 2)
+
+- **Encapsulation & Composition:** `Medicine` holds private metadata and its `ArrayList<MedicineBatch>` to compute `getSaleableStock()` and `getExpiredStock()`.
+- **Abstraction:** `StockOperations` interface defines shared inventory operations; `StockAlert` is an abstract base class for alerts.
+- **Inheritance & Polymorphism:**
+  - Method overriding: `LowStockAlert` and `ExpiryAlert` extend `StockAlert` and override `getAlertType()`, `getSeverity()`, and `getDetails()`.
+  - Method overloading: `InventoryManager.findMedicines(keyword)` and `InventoryManager.findMedicines(keyword, category, statusFilter)`.
+- **Collections & Generics:** `ArrayList<Medicine>`, `ArrayList<MedicineBatch>`, `ArrayList<StockAlert>`, `HashMap<MedicineCategory, Integer>`, and `HashMap<Integer, Integer>`.
+- **Exception Handling & Transactions:** `try-catch-finally` for JDBC/File I/O and `commit()`/`rollback()` in `adjustBatchStock()`.
+- **Custom Exceptions:** `DuplicateMedicineException`, `InsufficientStockException`, and `ExpiredBatchException`.
+- **Date/Time & File I/O:** `LocalDate` / `ChronoUnit.DAYS` for expiry tracking and `InventoryManager.exportAlertsToFile()` writing alert reports to `exports/`.
