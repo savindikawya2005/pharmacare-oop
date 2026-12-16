@@ -82,3 +82,32 @@ This module handles medicine records, batch-level stock & expiry tracking, non-e
 - **Exception Handling & Transactions:** `try-catch-finally` for JDBC/File I/O and `commit()`/`rollback()` in `adjustBatchStock()`.
 - **Custom Exceptions:** `DuplicateMedicineException`, `InsufficientStockException`, and `ExpiredBatchException`.
 - **Date/Time & File I/O:** `LocalDate` / `ChronoUnit.DAYS` for expiry tracking and `InventoryManager.exportAlertsToFile()` writing alert reports to `exports/`.
+
+---
+
+# Customer & Prescription Management (Member 4)
+
+This module handles customer profiles (including drug allergy tracking), prescription entry with prescribed medicines, pharmacist verification workflow (verify, reject, mark dispensed with expiry and allergy safety checks), customer prescription history, and text file exports.
+
+## Additional Database Setup
+
+1. After importing `database/pharmacy_users.sql` and `database/pharmacy_inventory.sql`, import `database/pharmacy_prescriptions.sql` in phpMyAdmin (or MySQL Workbench).
+2. This creates `customers`, `prescriptions`, and `prescription_items` inside `pharmacy_user` along with sample customers and prescriptions.
+
+## Member 4 Role Access
+
+- **ADMIN & PHARMACIST:** Full access to manage customer profiles, add prescriptions, verify/reject/dispense prescriptions, view history, and export reports.
+- **CASHIER:** Access is blocked via `Session.requireAccess(RoleAccess.PRESCRIPTIONS)`.
+
+## Java Concepts Used (Member 4)
+
+- **Encapsulation:** Private fields with getters and setters in `Customer`, `Prescription`, and `PrescriptionItem`.
+- **Inheritance:** `RegularPrescription` and `ControlledPrescription` inherit from `Prescription`.
+- **Abstraction:** `Prescription` is an abstract class and `PrescriptionOperations` is an interface implemented by `PrescriptionManager`.
+- **Polymorphism:**
+  - Method overriding: `RegularPrescription` and `ControlledPrescription` override `getPrescriptionType()`, `getVerificationRule()`, and `isRefillAllowed()`.
+  - Method overloading: `CustomerManager.findCustomers(keyword)` / `findCustomers(keyword, statusFilter)`, `PrescriptionManager.findPrescriptions(keyword)` / `findPrescriptions(keyword, statusFilter, typeFilter)`, and overloaded constructors.
+- **Collections & Generics:** `ArrayList<Customer>`, `ArrayList<Prescription>`, `ArrayList<PrescriptionItem>`, and `HashMap<String, Integer>` for status summaries.
+- **Exception Handling & Transactions:** `try-catch-finally` blocks for JDBC and File I/O, plus transaction `commit()`/`rollback()` in `PrescriptionManager.addPrescription()`.
+- **Custom Exceptions:** `DuplicateCustomerException`, `DuplicatePrescriptionException`, and `InvalidPrescriptionStateException`.
+- **Date/Time, Strings & File I/O:** `LocalDate`, `LocalDateTime`, `Period` (age calculation), regex/string validation in `PrescriptionCheck`, and `BufferedWriter` exporting prescription slips and customer history to `exports/`.
