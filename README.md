@@ -111,3 +111,31 @@ This module handles customer profiles (including drug allergy tracking), prescri
 - **Exception Handling & Transactions:** `try-catch-finally` blocks for JDBC and File I/O, plus transaction `commit()`/`rollback()` in `PrescriptionManager.addPrescription()`.
 - **Custom Exceptions:** `DuplicateCustomerException`, `DuplicatePrescriptionException`, and `InvalidPrescriptionStateException`.
 - **Date/Time, Strings & File I/O:** `LocalDate`, `LocalDateTime`, `Period` (age calculation), regex/string validation in `PrescriptionCheck`, and `BufferedWriter` exporting prescription slips and customer history to `exports/`.
+
+---
+
+# Supplier & Purchase Management (Member 5)
+
+This module handles pharmaceutical supplier profiles, purchase orders (creation, low-stock replenishment suggestions, approval, cancellation, deletion), and goods receipt (GRN) processing that atomically adds received medicine batches into inventory via `InventoryManager.receiveBatchStock`.
+
+## Additional Database Setup
+
+1. After importing `database/pharmacy_users.sql` and `database/pharmacy_inventory.sql`, import `database/pharmacy_suppliers.sql` in phpMyAdmin (or MySQL Workbench).
+2. This creates `suppliers`, `purchase_orders`, `purchase_order_items`, `stock_receipts`, and `stock_receipt_items` inside `pharmacy_user` along with sample suppliers, purchase orders, and stock receipts.
+
+## Member 5 Role Access
+
+- **ADMIN & PHARMACIST:** Full access to manage suppliers, create/approve/cancel/delete purchase orders, record stock receipts, and export PO / GRN documents.
+- **CASHIER:** Access is blocked via `Session.requireAccess(RoleAccess.SUPPLIERS)`.
+
+## Java Concepts Used (Member 5)
+
+- **Encapsulation:** Private fields with getters, setters, and computed totals in `Supplier`, `PurchaseOrder`, `PurchaseOrderItem`, `StockReceipt`, and `StockReceiptItem`.
+- **Abstraction & Inheritance:** `PurchaseDocument` is an abstract parent class extended by `PurchaseOrder` and `StockReceipt`; `PurchaseOperations` is an interface implemented by `PurchaseManager`.
+- **Polymorphism:**
+  - Method overriding: `PurchaseOrder` and `StockReceipt` override `getDocumentType()`, `getStatusLabel()`, `getTotalUnits()`, and `getDocumentSummary()`.
+  - Method overloading: `SupplierManager.findSuppliers(keyword)` / `findSuppliers(keyword, statusFilter, typeFilter)`, `PurchaseManager.findPurchaseOrders(keyword)` / `findPurchaseOrders(keyword, statusFilter, supplierId)`, and overloaded model constructors.
+- **Collections & Generics:** `ArrayList<Supplier>`, `ArrayList<PurchaseOrder>`, `ArrayList<PurchaseOrderItem>`, `ArrayList<StockReceipt>`, `ArrayList<StockReceiptItem>`, and `HashMap` summaries (`countSuppliersByType()`, `countOrdersByStatus()`).
+- **Exception Handling & Transactions:** `try-catch-finally` blocks for JDBC and File I/O, plus transaction `commit()`/`rollback()` in `createPurchaseOrder()` and `receiveStock()`.
+- **Custom Exceptions:** `DuplicateSupplierException`, `DuplicatePurchaseOrderException`, and `InvalidPurchaseStateException`.
+- **Date/Time, Strings & File I/O:** `LocalDate`, `LocalDateTime`, overdue order checks, input validation in `PurchaseCheck`, and `BufferedWriter` exporting PO slips and GRN notes to `exports/`.
