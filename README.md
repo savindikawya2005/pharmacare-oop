@@ -139,3 +139,30 @@ This module handles pharmaceutical supplier profiles, purchase orders (creation,
 - **Exception Handling & Transactions:** `try-catch-finally` blocks for JDBC and File I/O, plus transaction `commit()`/`rollback()` in `createPurchaseOrder()` and `receiveStock()`.
 - **Custom Exceptions:** `DuplicateSupplierException`, `DuplicatePurchaseOrderException`, and `InvalidPurchaseStateException`.
 - **Date/Time, Strings & File I/O:** `LocalDate`, `LocalDateTime`, overdue order checks, input validation in `PurchaseCheck`, and `BufferedWriter` exporting PO slips and GRN notes to `exports/`.
+
+---
+
+# Reports & Dashboard (Member 6)
+
+This module provides an Executive Dashboard with Java2D visual charts and operational alerts, detailed Sales & Billing, Inventory & Stock Valuation, and Supplier & Purchase reports, TXT/CSV file exports, and saved report presets (full CRUD with search, filter, and one-click re-run).
+
+## Additional Database Setup
+
+1. After importing the other module scripts (`pharmacy_users.sql`, `pharmacy_inventory.sql`, `pharmacy_sales.sql`, `pharmacy_prescriptions.sql`, `pharmacy_suppliers.sql`), import `database/pharmacy_reports.sql` in phpMyAdmin (or MySQL Workbench).
+2. This creates the `saved_reports` table inside `pharmacy_user` along with sample report presets.
+
+## Member 6 Role Access
+
+- **ADMIN:** Full access to the Executive Dashboard, Sales/Inventory/Purchase reports, TXT/CSV exports, and Saved Report Presets (`RoleAccess.REPORTS`).
+- **PHARMACIST & CASHIER:** Access is blocked via `Session.requireAccess(RoleAccess.REPORTS)`.
+
+## Java Concepts Used (Member 6)
+
+- **Encapsulation:** Private fields with getters and setters in `PharmacyReport`, `SalesReport`, `InventoryReport`, `PurchaseReport`, `DashboardStats`, `SavedReport`, and report row classes.
+- **Abstraction & Inheritance:** `PharmacyReport` is an abstract base class extended by `SalesReport`, `InventoryReport`, and `PurchaseReport`; `ReportOperations` is an interface implemented by `ReportManager`.
+- **Polymorphism:**
+  - Method overriding: each report subclass overrides `getReportType()`, `getKeyMetricLabel()`, `getKeyMetricValue()`, `getColumnHeaders()`, `getTableRows()`, and `buildTextSummary()`.
+  - Method overloading: `generateSalesReport(...)`, `generateInventoryReport(...)`, `generatePurchaseReport(...)`, `findSavedReports(...)`, and overloaded `PharmacyReport` / `SavedReport` constructors.
+- **Collections & Generics:** `ArrayList` for report rows and saved presets, `HashMap` for payment/cashier/category/supplier breakdowns, and `LinkedHashMap` for time-series and category chart data.
+- **Exception Handling & Custom Exceptions:** `try-catch-finally` blocks for JDBC and File I/O, plus `DuplicateReportException`, `ReportGenerationException`, `InvalidInputException`, and `AccessDeniedException`.
+- **Date/Time, Strings & File I/O:** `LocalDate`, `LocalDateTime`, `ReportCheck` date/string/CSV validation, pure Swing `Graphics2D` charts in `ReportChartPanel`, and `BufferedWriter` exporting `.txt` and `.csv` reports to `exports/`.
